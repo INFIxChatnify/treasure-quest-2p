@@ -1212,8 +1212,10 @@ function screenDirToWorld(slot, sx, sy) {
   _u.copy(cam.up); if (_u.y < 0) { /* flipped view: screen up is opposite */ }
   const flip = cam.up.y < 0 ? -1 : 1;
   _r.crossVectors(_f, _u).normalize();
-  // screen right for flipped camera is -right
-  let wx = _r.x * sx * flip + _f.x * (-sy) * flip, wz = _r.z * sx * flip + _f.z * (-sy) * flip;
+  // _r = forward x up already points to screen-right for a camera rolled 180° (up.y < 0),
+  // so horizontal input must NOT be mirrored again (that made left/right reversed for flipped P2).
+  // The forward axis does not reverse with up, so only the vertical input is mirrored when flipped.
+  let wx = _r.x * sx + _f.x * (-sy) * flip, wz = _r.z * sx + _f.z * (-sy) * flip;
   return { x: wx, z: wz };
 }
 window.addEventListener('keydown', (e) => { keys[e.code] = true; audioInit(); if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); });
